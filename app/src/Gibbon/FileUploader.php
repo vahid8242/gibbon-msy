@@ -341,12 +341,12 @@ class FileUploader
 
         // New crop if needed
         if ($maxSize == 480) {
-            if ($ratio < 1.2) {
-                $srcWidth = $height / 1.2;
+            if ($ratio < 0.8) {
+                $srcWidth = $height / 0.8;
                 $srcX = ($width - $srcWidth) / 2;
             }
-            else if ($ratio > 1.4) {
-                $srcHeight = $width * 1.4;
+            else if ($ratio > 1.7) {
+                $srcHeight = $width * 1.7;
                 $srcY = ($height - $srcHeight) / 2;
             }
         } else {

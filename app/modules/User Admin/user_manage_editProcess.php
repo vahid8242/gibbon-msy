@@ -285,6 +285,7 @@ if (isActionAccessible($guid, $connection2, '/modules/User Admin/user_manage_edi
                         $uploadedAttachment1 = $fileUploader->uploadAndResizeImage($file, ($username ?: $gibbonPersonID).'_240', 480, 100);
 
                         if (empty($uploadedAttachment1)) {
+                            // Keep existing image; warn about size (warning3, not error2)
                             $imageFail = true;
                         } else {
                             $attachment1 = $uploadedAttachment1;

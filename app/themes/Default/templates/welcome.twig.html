@@ -1,0 +1,114 @@
+{#<!--
+Gibbon: the flexible, open school platform
+Founded by Ross Parker at ICHK Secondary. Built by Ross Parker, Sandra Kuipers and the Gibbon community (https://gibbonedu.org/about/)
+Copyright © 2010, Gibbon Foundation
+Gibbon™, Gibbon Education Ltd. (Hong Kong)
+
+This is a Gibbon template file, written in HTML and Twig syntax.
+For info about editing, see: https://twig.symfony.com/doc/2.x/
+-->#}
+{% import _self as homepage  %}
+
+{% include('msy-vision.twig.html') %}
+
+<div class="flex flex-wrap mb-4 -mx-2 items-stretch ">
+    <div class="w-full mx-2 my-2">
+        <h2>Bienvenue</h2>
+        <p>
+        Bienvenue sur Gibbon, la plateforme scolaire gratuite, ouverte et flexible. Conçue par des enseignants pour l’apprentissage, Gibbon vous donne les outils scolaires dont vous avez besoin.
+        </p>
+    </div>
+
+    {% if admissionsEnabled %}
+        {{ homepage.card(
+            'Candidatures d’admission',
+            'Déposez une candidature pour %1$s via le formulaire d’admission natif.',
+            "/?q=/modules/Admissions/applicationFormSelect.php",
+            organisationName,
+            'first'
+        ) }}
+
+    {% elseif publicStudentApplications %}
+        <div class="w-full sm:w-1/2 px-2 pb-4">
+            <a href="{{ absoluteURL ~ '/?q=/modules/Students/applicationForm.php' }}" class="block border shadow-sm rounded bg-white h-full text-gray-800 hover:shadow-md hover:text-{{ themeColour }}-800 hover:border-{{ themeColour }}-600">
+                <div class="block m-0 pt-4 px-4 text-base uppercase font-bold font-sans tracking-tight">Candidatures des élèves {{ icon('basic', 'chevron-double-right', 'size-6 float-right -mt-px fill-current') }}</div>
+                <p class="mb-1 p-4 text-gray-700 leading-tight">Les parents d’élèves intéressés par une scolarité à {{ organisationName }} peuvent utiliser notre formulaire en ligne pour lancer la démarche d’admission.</p>
+            </a>
+        </div>
+    {% endif %}
+
+    {% if publicStaffApplications %}
+        {{ homepage.card(
+            'Candidatures du personnel', 
+            'Les personnes intéressées par un emploi à %1$s peuvent consulter les offres et entamer le recrutement via notre formulaire en ligne.',
+            "/?q=/modules/Staff/applicationForm_jobOpenings_view.php",
+            organisationName,
+            'first'
+        ) }}
+    {% endif %}
+
+    {% if publicRegistration %}
+        {{ homepage.card(
+            'Inscription', 
+            'Rejoignez notre communauté d’apprentissage. C’est gratuit !', 
+            "/?q=/publicRegistration.php"
+        ) }}
+
+    {% endif %}
+
+    {% if makeDepartmentsPublic %}
+        {{ homepage.card(
+            'Services', 
+            'Vous pouvez %1$sparcourir les informations de nos services%2$s pour en savoir plus sur %3$s.',
+            "/?q=/modules/Departments/departments.php",
+            organisationName,
+            'second'
+        ) }}
+    {% endif %}
+
+    {% if makeUnitsPublic %}
+        {{ homepage.card(
+            'Apprenez avec nous', 
+            'Nous partageons certaines unités d’enseignement avec le public. Vous pouvez %1$sparcourir nos unités publiques%2$s.',
+            "/?q=/modules/Planner/units_public.php&sidebar=false",
+            organisationName,
+            'second'
+        ) }}
+    {% endif %}
+
+    {% for hook in indexHooks %}
+        {{ homepage.card(hook.title, hook.text, hook.url, organisationName) }}
+    {% endfor %}
+
+    {% if privacyPolicy %}
+        {{ homepage.card(
+            'Politique de confidentialité', 
+            'En savoir plus sur l’utilisation, le stockage et la conservation des données personnelles à %1$s.',
+            "/?q=privacyPolicy.php",
+            organisationName,
+            'first'
+        ) }}
+    {% endif %}
+</div>
+{% macro card(name, content, url = '', organisationName, orgNamePos = 'first') %}
+
+
+    <div class="w-full sm:w-1/2 px-2 pb-4">
+        <a href="{{ absoluteURL ~ url }}" class="block border shadow-sm rounded bg-white h-full text-gray-800 hover:shadow-md hover:text-{{ themeColour }}-800 hover:border-{{ themeColour }}-600">
+            <div class="block m-0 pt-4 px-4 text-base uppercase font-bold font-sans tracking-tight">
+                {{ name }}
+                {{ icon('basic', 'chevron-double-right', 'size-6 float-right -mt-px fill-current') }}
+            </div>
+            <p class="mb-1 p-4 text-gray-700 leading-tight">
+                {% if orgNamePos == 'first' %}
+                    {{ content|format(organisationName, '', '')|raw }}
+                {% elseif orgNamePos == 'second' %}
+                    {{ content|format('', '', organisationName)|raw }}
+                {% else %}
+                    {{ content|raw }}
+                {% endif %}
+            </p>
+        </a>
+    </div>
+
+{% endmacro card %}

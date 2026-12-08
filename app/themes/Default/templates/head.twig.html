@@ -1,0 +1,42 @@
+{# ECOLE COMMUNAUTAIRE MSY: preserve Gibbon head behavior; add school name to title. #}
+
+{% block meta %}
+    <title>{{ page.title }} — {{ organisationName|default('ECOLE COMMUNAUTAIRE MSY') }}</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta http-equiv="content-language" content="fr-FR"/>
+    <meta name="author" content="Ross Parker, International College Hong Kong"/>
+    <meta name="robots" content="noindex"/>
+    <meta name="Referrer‐Policy" value="no‐referrer | same‐origin"/>
+    <meta name="htmx-config" content='{"scrollBehavior":"smooth", "scrollIntoViewOnBoost": true, "historyCacheSize": 0}'>
+    <link rel="shortcut icon" type="image/x-icon" href="{{ absoluteURL }}/favicon.ico"/>
+{% endblock meta %}
+
+{% block styles %}
+    {% for asset in page.stylesheets %}
+        {% set assetVersion = asset.version is not empty ? asset.version : version %}
+        {% if asset.type == 'inline' %}
+            <style type="text/css">{{ asset.src|raw }}</style>
+        {% else %}
+            <link rel="stylesheet" href="{{ absoluteURL }}/{{ asset.src }}?v={{ assetVersion }}.{{ cacheString }}" type="text/css" media="{{ asset.media }}" />
+        {% endif %}
+    {% endfor %}
+{% endblock styles %}
+
+{% block scripts %}
+
+    {% for asset in page.scriptsHead %}
+        {% set assetVersion = asset.version is not empty ? asset.version : version %}
+        {% if asset.type == 'inline' %}
+            <script type="text/javascript">{{ asset.src|raw }}</script>
+        {% else %}
+            <script type="text/javascript" src="{{ absoluteURL }}/{{ asset.src }}?v={{ assetVersion }}.{{ cacheString }}" {{ asset.type == 'defer' ? 'defer' }}></script>
+        {% endif %}
+    {% endfor %}
+
+    {% for code in page.extraHead %}
+        {{ code|raw }}
+    {% endfor %}
+
+{% endblock scripts %}

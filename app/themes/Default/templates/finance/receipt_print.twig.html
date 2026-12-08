@@ -1,0 +1,79 @@
+{% extends "twig.html" %}
+{% block content %}
+<div class="print-view">
+    <div class="msy-print-header">
+        <img src="{{ asset('themes/Default/img/msy-logo.png') }}" alt="MSY School" class="msy-logo" />
+        <h1 class="msy-school-name">{{ schoolName }}</h1>
+        <p class="msy-motto">ECOLE COMMUNAUTAIRE MSY</p>
+    </div>
+    
+    <div class="msy-print-content">
+        {% if student %}
+        <div class="student-info">
+            <p><strong>Élève :</strong> {{ student.preferredName }} {{ student.surname }}</p>
+            <p><strong>Classe :</strong> {{ student.formGroup }}</p>
+            <p><strong>Année :</strong> {{ schoolYear.name }}</p>
+        </div>
+        {% endif %}
+        
+        <div class="receipt-details">
+            <h2>{{ __('Receipt') }}</h2>
+            
+            <table class="receipt-table">
+                <tr>
+                    <td>{{ __('Invoice Date') }}:</td>
+                    <td>{{ invoice.invoiceIssueDate | date('d/m/Y') }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __('Due Date') }}:</td>
+                    <td>{{ invoice.invoiceDueDate | date('d/m/Y') }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __('Status') }}:</td>
+                    <td>{{ invoice.status }}</td>
+                </tr>
+                {% if invoice.paidDate %}
+                <tr>
+                    <td>{{ __('Paid Date') }}:</td>
+                    <td>{{ invoice.paidDate | date('d/m/Y') }}</td>
+                </tr>
+                {% endif %}
+                <tr>
+                    <td>{{ __('Amount') }}:</td>
+                    <td>{{ Format::currency(invoice, 'total') }} {{ currency }}</td>
+                </tr>
+                {% if invoice.paidAmount %}
+                <tr>
+                    <td>{{ __('Paid') }}:</td>
+                    <td>{{ Format::currency(invoice.paidAmount) }} {{ currency }}</td>
+                </tr>
+                {% endif %}
+                <tr>
+                    <td>{{ __('Balance') }}:</td>
+                    <td>{{ Format::currency(invoice.total - invoice.paidAmount) }} {{ currency }}</td>
+                </tr>
+            </table>
+            
+            <div class="receipt-footer">
+                <p>{{ __('Received payment for') }}: {{ invoice.total | amount_in_words }} {{ currency }}</p>
+                <p>{{ __('Issued on') }}: {{ invoice.invoiceIssueDate | date('d F Y') }}</p>
+                <p>{{ __('MSY School - Finance Department') }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        .print-view { width: 100%; padding: 20px; font-family: sans-serif; }
+        .msy-print-header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #E50078; padding-bottom: 20px; }
+        .msy-print-header .msy-logo { width: 80px; height: auto; margin-bottom: 10px; }
+        .msy-school-name { font-size: 24px; font-weight: bold; color: #252A25; margin: 10px 0; }
+        .msy-motto { font-size: 14px; color: #737A73; }
+        .student-info { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #E50078; }
+        .receipt-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .receipt-table th, .receipt-table td { border: 1px solid #E50078; padding: 8px 12px; font-size: 13px; }
+        .receipt-table th { background-color: #F7F8F6; color: #252A25; font-weight: bold; text-transform: uppercase; font-size: 12px; }
+        .receipt-table tr:nth-child(even) td { background-color: #F7F8F6; }
+        .receipt-footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #E50078; font-size: 12px; color: #737A73; }
+    </style>
+</div>
+{% endblock %}

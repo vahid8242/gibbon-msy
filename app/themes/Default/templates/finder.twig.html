@@ -1,0 +1,62 @@
+{#<!--
+Gibbon: the flexible, open school platform
+Founded by Ross Parker at ICHK Secondary. Built by Ross Parker, Sandra Kuipers and the Gibbon community (https://gibbonedu.org/about/)
+Copyright © 2010, Gibbon Foundation
+Gibbon™, Gibbon Education Ltd. (Hong Kong)
+
+Fast Finder — MSY additive French child template; native roles and endpoints retained.
+-->#}
+
+<div id="fastFinder" class="sm:relative sm:max-w-md m-0 p-0"
+    x-data="{ finderOpen: false, finderSearch: '' }"
+    x-on:keydown.escape.prevent.stop="finderOpen = false"
+    @click.outside="finderOpen = false">
+
+    <div class="relative flex">
+        <button type="button" @click="finderSearch=''" class="absolute top-0 left-0 mt-2.5 ml-2.5" aria-label="Effacer la recherche">
+            {{ icon('basic', 'search', 'size-5 text-white opacity-50') }}
+        </button>
+
+        <input class="form-control flex-1 text-white placeholder:text-white placeholder:text-opacity-60 text-sm pl-10 h-10"
+            type="search" autocomplete="off"
+            name="search" placeholder="Rechercher" aria-label="Rechercher un élève ou un membre du personnel"
+            minlength="2"
+            hx-post="index_fastFinder_ajax.php"
+            hx-trigger="input changed delay:500ms, search"
+            hx-target="#search-results"
+            hx-include="[name='searchType']"
+            hx-indicator=".htmx-indicator"
+            @click="finderOpen = true"
+            x-model="finderSearch"
+        >
+
+        {% if roleCategory == 'Staff' %}
+        <select name="searchType" class="w-28 h-10 text-white text-sm font-bold hidden sm:block" aria-label="Type de recherche"
+            hx-post="index_fastFinder_ajax.php"
+            hx-target="#search-results"
+            hx-include="[name='search']"
+            hx-indicator=".htmx-indicator">
+            <option value="all">Tous</option>
+            <option value="students">Élèves</option>
+            <option value="staff">Personnel</option>
+            <option value="classes">Classe</option>
+            <option value="departments">Services</option>
+            <option value="facilities">Salle</option>
+            <option value="actions">Action</option>
+        </select>
+        {% else %}
+        <input name="searchType" type="hidden" value="all">
+        {% endif %}
+    </div>
+
+    <div id="search-wrap"
+        x-show="finderOpen"
+        class="absolute top-0 left-0 mt-10 w-full origin-top-right rounded-sm bg-white shadow-lg focus:outline-none" role="menu" aria-orientation="vertical" tabindex="-1" style="display:none; z-index: 45;">
+
+        <div class="htmx-indicator absolute top-0 left-0 h-10 w-full block px-4 py-2 text-sm italic text-gray-800 pointer-events-none">Recherche…</div>
+
+        <div id="search-results" class="py-1" role="none">
+            <span class="block px-4 py-2 text-sm text-gray-800" @click="finderOpen = false">Saisissez au moins 2 caractères</span>
+        </div>
+    </div>
+</div>

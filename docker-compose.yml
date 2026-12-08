@@ -1,0 +1,40 @@
+services:
+  database:
+    image: mysql:8.0
+    container_name: gibbon-test-db
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - gibbon_db:/var/lib/mysql
+    networks:
+      - gibbon_internal
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  web:
+    build: .
+    container_name: gibbon-test-web
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8088:80"
+    volumes:
+      - ./app:/var/www/html
+    networks:
+      - gibbon_internal
+
+volumes:
+  gibbon_db:
+    name: gibbon_test_db
+
+networks:
+  gibbon_internal:
+    name: gibbon_test_network
+    driver: bridge

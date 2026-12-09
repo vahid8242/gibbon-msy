@@ -423,9 +423,20 @@ class FileUploader
 
             if ($src) imagedestroy($src);
             if ($dst) imagedestroy($dst);
+
+            // The resized image was written to $destPath. Remove the
+            // extension-appended temp copy instead of renaming it back over
+            // $destPath, which would clobber the resized output.
+            if (isset($tempPath) && file_exists($sourcePath)) {
+                unlink($sourcePath);
+            }
+
+            return $destPath;
         }
 
-        if (isset($tempPath)) {
+        // Resize did not run (no GD or imagecreatefromstring failed):
+        // restore the original temp filename so move_uploaded_file still works.
+        if (isset($tempPath) && file_exists($sourcePath)) {
             rename($sourcePath, str_replace('.' . $extension, '', $sourcePath));
         }
 
